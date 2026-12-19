@@ -952,6 +952,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -7544,17 +7545,19 @@ private fun LyricsOverlay(
             .filter { (_, line) -> line.role == LyricVocalRole.BACKGROUND }
             .map { (index, _) -> index }
     }
-    val timedActiveIndex = remember(visibleLyrics, syncedLyrics, lyricsPositionProvider) {
+    // Kept as State objects and only read inside lazy items / effects. Reading `.value` in this body made the
+    // whole overlay recompose on every line change, which delayed the scroll and froze the UI briefly.
+    val timedActiveIndexState = remember(visibleLyrics, syncedLyrics, lyricsPositionProvider) {
         derivedStateOf {
             if (syncedLyrics) activeLyricIndex(lyricsPositionProvider(), visibleLyrics) else -1
         }
-    }.value
+    }
     val canShareLyrics = remember(visibleLyrics) { visibleLyrics.any(::isLyricsShareSelectable) }
     fun toggleShareMode() {
         selectionMode = !selectionMode
         if (selectionMode) {
             calibrateMode = false
-            selectedRange = timedActiveIndex
+            selectedRange = timedActiveIndexState.value
                 .takeIf { syncedLyrics && it >= 0 }
                 ?.let { toggleLyricsShareSelection(null, it, visibleLyrics) }
         } else {
@@ -7583,7 +7586,7 @@ private fun LyricsOverlay(
             haptics.perform(VeluneHapticAction.TrackSwipe)
         }
     }
-    val backgroundActiveIndex = remember(visibleLyrics, backgroundLineIndices, syncedLyrics, lyricsPositionProvider) {
+    val backgroundActiveIndexState = remember(visibleLyrics, backgroundLineIndices, syncedLyrics, lyricsPositionProvider) {
         derivedStateOf {
             if (!syncedLyrics || backgroundLineIndices.isEmpty()) {
                 -1
@@ -7595,13 +7598,13 @@ private fun LyricsOverlay(
                 } ?: -1
             }
         }
-    }.value
+    }
     val instrumentalGaps = remember(visibleLyrics, syncedLyrics) {
         lyricsInstrumentalGaps(visibleLyrics, syncedLyrics)
     }
-    val instrumentalGap = remember(instrumentalGaps, lyricsPositionProvider) {
+    val instrumentalGapState = remember(instrumentalGaps, lyricsPositionProvider) {
         derivedStateOf { activeLyricsInstrumentalGap(lyricsPositionProvider(), instrumentalGaps) }
-    }.value
+    }
     val lyricsStartIndex = 3
     val hasRomanization = state.lyrics.any { it.romanized.isNotBlank() || it.words.any { word -> word.romanized.isNotBlank() } }
     val hasMultipleVoices = state.lyrics.any { it.role != LyricVocalRole.MAIN }
@@ -7668,22 +7671,31 @@ private fun LyricsOverlay(
         }
     }
 
-    val scrollFocusIndex = instrumentalGap?.nextLineIndex ?: timedActiveIndex
-
     val followActiveLine = lyricsShouldFollowActiveLine(autoScrollEnabled, selectionMode)
 
-    LaunchedEffect(scrollFocusIndex, lyricsStartIndex, followActiveLine, viewMode, visibleLyrics.size, landscapeLayout, appleLyrics) {
-        if (scrollFocusIndex >= 0 && followActiveLine && !appleLyrics) {
-            runCatching {
-                val targetIndex = lyricsStartIndex + scrollFocusIndex
-                val targetVisible = listState.layoutInfo.visibleItemsInfo.any { it.index == targetIndex }
-                centerLyricsItem(
-                    listState = listState,
-                    index = targetIndex,
-                    animate = lyricsAnimationsEnabled && initialLyricsPositioned && targetVisible,
-                    anchorFraction = anchorFraction
-                )
-                initialLyricsPositioned = true
+    // Driven by snapshotFlow so the scroll starts the moment the active line changes (no wait for a recomposition),
+    // and collectLatest lets a new line cancel an in-flight scroll instead of queueing behind it.
+    LaunchedEffect(lyricsStartIndex, followActiveLine, viewMode, visibleLyrics.size, landscapeLayout, appleLyrics) {
+        if (!followActiveLine || appleLyrics) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow {
+            instrumentalGapState.value?.nextLineIndex ?: timedActiveIndexState.value
+        }.collectLatest { scrollFocusIndex ->
+            if (scrollFocusIndex >= 0) {
+                try {
+                    val targetIndex = lyricsStartIndex + scrollFocusIndex
+                    val targetVisible = listState.layoutInfo.visibleItemsInfo.any { it.index == targetIndex }
+                    centerLyricsItem(
+                        listState = listState,
+                        index = targetIndex,
+                        animate = lyricsAnimationsEnabled && initialLyricsPositioned && targetVisible,
+                        anchorFraction = anchorFraction
+                    )
+                    initialLyricsPositioned = true
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // layout not ready yet; the next line change retries
+                }
             }
         }
     }
@@ -8099,8 +8111,9 @@ private fun LyricsOverlay(
                     contentType = { _, _ -> "VeluneApp-visibleLyrics" }
                 ) { index, line ->
                     val selected = selectedRange?.contains(index) == true && isLyricsShareSelectable(line)
-                    val timedActive = syncedLyrics && (index == timedActiveIndex || index == backgroundActiveIndex)
-                    val lineInstrumentalGap = instrumentalGap?.takeIf { it.nextLineIndex == index }
+                    val timedActiveIndex = timedActiveIndexState.value
+                    val timedActive = syncedLyrics && (index == timedActiveIndex || index == backgroundActiveIndexState.value)
+                    val lineInstrumentalGap = instrumentalGapState.value?.takeIf { it.nextLineIndex == index }
                     KaraokeLyricLine(
                         line = line,
                         positionProvider = lyricsPositionProvider,

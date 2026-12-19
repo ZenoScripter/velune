@@ -125,9 +125,11 @@ internal fun KaraokeLyricLine(
     val alignment = lyricLineAlignment(line.role, studioSettings.alignment)
     val textAlign = lyricLineTextAlign(line.role, studioSettings.alignment)
     val roleScale = lyricRoleScale(line.role, compact)
-    val maxActiveScale = lyricMaxActiveScale(compact)
+    // Layout always uses the inactive font size/weight so switching the active line never re-measures
+    // or re-wraps text (that caused the stutter). Emphasis comes only from the GPU scale below.
+    val maxActiveScale = lyricEmphasisScale(compact, cinema)
     val activeScale by animateFloatAsState(
-        targetValue = lyricActiveScale(isPrimaryActive, compact, studioSettings.inactiveScale),
+        targetValue = if (isPrimaryActive) maxActiveScale else studioSettings.inactiveScale,
         animationSpec = VeluneMotion.physics(animationsEnabled, VeluneMotion.spatial),
         label = "lyrics-line-scale"
     )
@@ -142,12 +144,9 @@ internal fun KaraokeLyricLine(
         animationSpec = VeluneMotion.spec(animationsEnabled, tween(durationMillis = VeluneMotion.Durations.Short, easing = VeluneMotion.Easings.Decelerate)),
         label = "lyrics-line-alpha"
     )
-    val lineBlur by animateDpAsState(
-        targetValue = lyricsFocusBlurDp(distanceFromActive, focusMode, synced, blurEnabled).dp,
-        animationSpec = VeluneMotion.spec(animationsEnabled, tween(durationMillis = VeluneMotion.Durations.Short + 20, easing = VeluneMotion.Easings.Standard)),
-        label = "lyrics-line-blur"
-    )
-    val baseFontSizeSp = lyricBaseFontSizeSp(compact, cinema, isPrimaryActive) * roleScale * studioSettings.textSize.scale
+    // Blur radius changes in a few coarse steps only; animating it re-rendered the blur layer every frame.
+    val lineBlur = lyricsFocusBlurDp(distanceFromActive, focusMode, synced, blurEnabled).dp
+    val baseFontSizeSp = lyricBaseFontSizeSp(compact, cinema, false) * roleScale * studioSettings.textSize.scale
     val configuration = LocalConfiguration.current
     val fontScale = LocalDensity.current.fontScale
     val lineWidthDp = layoutWidthDp ?: configuration.screenWidthDp
@@ -204,7 +203,7 @@ internal fun KaraokeLyricLine(
     val typography = LyricLineTypography(
         fontSize = resolvedFontSizeSp.sp,
         lineHeight = VeluneTypeRhythm.lineHeight(resolvedFontSizeSp),
-        fontWeight = lyricFontWeight(spotifyLyrics, isPrimaryActive, studioSettings.fontWeight),
+        fontWeight = lyricFontWeight(spotifyLyrics, true, studioSettings.fontWeight),
         fontFamily = studioFontFamily,
         textAlign = textAlign,
         shadow = lyricGlowShadow(studioSettings.glowEffect, activeTextColor).takeIf { isPrimaryActive }
@@ -445,6 +444,12 @@ private fun lyricShareActions(label: String, selectable: Boolean, onShare: () ->
 
 private fun lyricMaxActiveScale(compact: Boolean): Float =
     if (compact) LYRICS_COMPACT_ACTIVE_LINE_SCALE else LYRICS_ACTIVE_LINE_SCALE
+
+/** Active-line emphasis done purely with scale (inactive size -> old active size), capped to keep wrapping sane. */
+private fun lyricEmphasisScale(compact: Boolean, cinema: Boolean): Float {
+    val sizeRatio = lyricBaseFontSizeSp(compact, cinema, true) / lyricBaseFontSizeSp(compact, cinema, false)
+    return (lyricMaxActiveScale(compact) * sizeRatio).coerceAtMost(1.2f)
+}
 
 private fun lyricActiveScale(primary: Boolean, compact: Boolean, inactiveScale: Float): Float =
     if (primary) lyricMaxActiveScale(compact) else inactiveScale
