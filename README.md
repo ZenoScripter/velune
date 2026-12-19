@@ -183,7 +183,6 @@ Thanks to everyone who helped build and translate Velune.
 <!-- VELUNE-CONTRIBUTORS:START -->
 <p align="center">
   <a href="https://github.com/ZenoScripter" title="ZenoScripter"><img src="docs/assets/contributors/zenoscripter.svg?v=2" width="48" height="48" alt="ZenoScripter"></a>
-  <a href="https://github.com/apps/github-actions" title="github-actions[bot]"><img src="docs/assets/contributors/github-actions--bot.svg?v=2" width="48" height="48" alt="github-actions[bot]"></a>
 </p>
 <!-- VELUNE-CONTRIBUTORS:END -->
 
