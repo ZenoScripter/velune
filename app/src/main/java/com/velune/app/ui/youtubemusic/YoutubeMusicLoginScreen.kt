@@ -104,6 +104,9 @@ private fun createLoginWebView(context: android.content.Context, onLoading: (Boo
         settings.allowFileAccess = false
         settings.allowContentAccess = false
         settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.userAgentString = chromeLikeUserAgent(settings.userAgentString)
+        settings.javaScriptCanOpenWindowsAutomatically = true
+        settings.setSupportMultipleWindows(false)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         webViewClient = YoutubeMusicLoginClient(onLoading, onWebError, onCookie)
@@ -150,3 +153,18 @@ private class YoutubeMusicLoginClient(
         const val COOKIE_RETRY_DELAY_MS = 500L
     }
 }
+
+/**
+ * Google refuses sign-in inside embedded WebViews (disallowed_useragent / "browser may not be secure")
+ * when the user agent carries the WebView markers "; wv" and "Version/x.y". Present a regular mobile Chrome UA.
+ */
+private fun chromeLikeUserAgent(default: String): String {
+    val cleaned = default
+        .replace("; wv", "")
+        .replace(Regex("\\s+Version/\\d+(\\.\\d+)*"), "")
+    return if (cleaned.contains("Chrome/")) cleaned else FALLBACK_CHROME_UA
+}
+
+private const val FALLBACK_CHROME_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+        "Chrome/124.0.0.0 Mobile Safari/537.36"
