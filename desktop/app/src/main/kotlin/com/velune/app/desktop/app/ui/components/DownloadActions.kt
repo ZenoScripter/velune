@@ -1,0 +1,19 @@
+package com.velune.app.desktop.app.ui.components
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.velune.app.desktop.core.model.Track
+import com.velune.app.desktop.core.storage.DownloadData
+
+import kotlinx.coroutines.flow.StateFlow
+
+@Immutable
+data class DownloadActions(
+    val stateFlow: StateFlow<DownloadData>,
+    val onDownload: (Track) -> Unit,
+    val onCancel: (String) -> Unit,
+    val onRetry: (String) -> Unit,
+    val onDelete: (String) -> Unit
+)
+
+val LocalDownloadActions = staticCompositionLocalOf<DownloadActions?> { null }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Velune" parent="Theme.Velune.Base">
+        <item name="android:windowSplashScreenBackground">@color/velune_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon" parent="Theme.Velune">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Midnight" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_midnight_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Daylight" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_daylight_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Onyx" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_onyx_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Porcelain" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_porcelain_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Graphite" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_graphite_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Ocean" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_ocean_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Forest" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_forest_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Ember" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_ember_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Rose" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_rose_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Violet" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_violet_splash</item>
+    </style>
+    <style name="Theme.Velune.SplashIcon.Gold" parent="Theme.Velune.SplashIcon">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_gold_splash</item>
+    </style>
+</resources>

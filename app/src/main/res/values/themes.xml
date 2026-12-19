@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Velune.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/velune_black</item>
+        <item name="android:navigationBarColor">@color/velune_black</item>
+        <item name="android:statusBarColor">@color/velune_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Velune" parent="Theme.Velune.Base" />
+
+    <style name="Theme.Velune.SplashIcon" parent="Theme.Velune" />
+    <style name="Theme.Velune.SplashIcon.Midnight" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Daylight" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Onyx" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Porcelain" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Graphite" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Ocean" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Forest" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Ember" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Rose" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Violet" parent="Theme.Velune.SplashIcon" />
+    <style name="Theme.Velune.SplashIcon.Gold" parent="Theme.Velune.SplashIcon" />
+
+    <style name="Theme.Velune.Transparent" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

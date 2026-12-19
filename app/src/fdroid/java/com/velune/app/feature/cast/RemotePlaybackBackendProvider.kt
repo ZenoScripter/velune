@@ -1,0 +1,7 @@
+package com.velune.app.feature.cast
+
+import android.content.Context
+
+object RemotePlaybackBackendProvider {
+    fun create(context: Context): RemotePlaybackBackend = NoOpCastBackend()
+}

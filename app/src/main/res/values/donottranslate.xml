@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Velune</string>
+    <string name="widget_idle_title" translatable="false">VELUNE</string>
+    <string name="car_root_title" translatable="false">Velune</string>
+    <string name="car_flow_title" translatable="false">Flow</string>
+    <string name="car_home_flow_title" translatable="false">Flow Velune</string>
+    <string name="tile_ambient" translatable="false">Ambient</string>
+    <string name="ambient_dream_label" translatable="false">Velune Ambient</string>
+    <string name="recognition_notification_channel" translatable="false">Music recognition</string>
+    <string name="widget_studio_mini_name" translatable="false">Velune Mini</string>
+    <string name="widget_studio_slim_name" translatable="false">Velune Slim</string>
+    <string name="widget_studio_expressive_name" translatable="false">Velune Expressive</string>
+    <string name="widget_studio_hero_name" translatable="false">Velune Artwork Hero</string>
+    <string name="widget_studio_immersive_name" translatable="false">Velune Immersive</string>
+    <string name="widget_studio_vinyl_name" translatable="false">Velune Vinyl</string>
+    <string name="widget_studio_quick_name" translatable="false">Velune Quick Actions</string>
+</resources>

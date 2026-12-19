@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Velune
+GenericName=Music Player
+Comment=Stream, download and organize your music
+Exec=velune %u
+Icon=com.velune.app
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;streaming;lyrics;playlist;
+MimeType=x-scheme-handler/velune;
+StartupNotify=true
+SingleMainWindow=true

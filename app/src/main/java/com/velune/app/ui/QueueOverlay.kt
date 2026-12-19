@@ -1,0 +1,1697 @@
+package com.velune.app.ui
+
+import com.velune.app.ui.components.VeluneMediaTitle
+import com.velune.app.ui.theme.*
+import com.velune.app.domain.exploreSamplesRequestIndex
+import com.velune.app.ui.theme.nocturneMiniSettings
+import com.velune.app.ui.theme.nocturneNavSettings
+import com.velune.app.ui.components.veluneMarquee
+import com.velune.app.ui.components.VeluneBackButton
+import com.velune.app.ui.components.veluneShimmerSweep
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import com.velune.app.ui.components.rememberVeluneShimmerProgress
+import com.velune.app.ui.components.VelunePlayAllButton
+import com.velune.app.ui.components.VelunePlayAllIconButton
+import com.velune.app.ui.components.VeluneNowPlayingBadge
+import com.velune.app.ui.components.rememberVelunePlayMorphShape
+import com.velune.app.ui.components.VeluneLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.velune.app.ui.shapes.MaterialShapes
+import androidx.compose.material3.toShape
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.graphics.shapes.RoundedPolygon
+import com.velune.app.ui.components.veluneCookieLandingShape
+import com.velune.app.ui.components.veluneGroupedGridShape
+import com.velune.app.ui.components.veluneGroupedListShape
+import com.velune.app.ui.components.rememberVeluneAvatarPressShape
+import androidx.compose.foundation.text.BasicText
+import com.velune.app.ui.components.VeluneFilterPill
+import com.velune.app.ui.components.VeluneSectionAction
+import com.velune.app.ui.components.VeluneSectionHeader
+import com.velune.app.ui.components.VeluneSectionPlayAll
+import com.velune.app.ui.components.VeluneSectionShowAll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.font.FontFamily
+import com.velune.app.ui.components.veluneExpressiveToggleCorner
+import com.velune.app.ui.components.veluneExpressiveCorner
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.CircularWavyProgressIndicator
+import com.velune.app.domain.ChartMarketDirectory
+import com.velune.app.domain.ExploreCategory
+import com.velune.app.domain.SpeedDial
+import com.velune.app.domain.RecommendationFeedbackKind
+import com.velune.app.domain.isExcludableArtist
+import androidx.compose.runtime.key
+import com.velune.app.ui.components.VelunePlayPauseGlyph
+import com.velune.app.ui.artwork.ArtworkBackdropWash
+import com.velune.app.ui.components.VeluneAdaptiveDockSurface
+import com.velune.app.ui.components.LocalDockMorph
+import com.velune.app.ui.components.dockMorphHeight
+import com.velune.app.ui.components.dockMorphPadding
+import com.velune.app.ui.components.dockMorphTray
+import com.velune.app.domain.dockMorphActive
+import com.velune.app.domain.DockScrollEffect
+import com.velune.app.domain.effectiveDockScrollEffect
+import com.velune.app.domain.supportsDockMorph
+import com.velune.app.ui.components.animatedCompaction
+import com.velune.app.ui.components.dockClipHeight
+import com.velune.app.ui.components.dockFade
+import com.velune.app.ui.components.dockFoldHeight
+import com.velune.app.ui.components.dockFoldWidth
+import com.velune.app.ui.components.dockLerpHeight
+import com.velune.app.ui.components.dockLerpSize
+import com.velune.app.ui.components.rememberVeluneDockState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import com.velune.app.ui.components.VeluneIonicons
+import com.velune.app.ui.support.SupportVeluneSettingsLink
+import com.velune.app.ui.components.PlaybackDiagnosticsDialog
+import com.velune.app.ui.player.PlayerVideoTransform
+import com.velune.app.ui.player.applyPlayerVideoGesture
+import com.velune.app.ui.player.playerVideoZoomGestures
+import com.velune.app.ui.components.formatSeekbarMillis
+import com.velune.app.ui.components.PlayerControlLabels
+import com.velune.app.ui.components.PlayerGlassIconButton
+import com.velune.app.ui.components.PlayerIcon
+import com.velune.app.feature.settings.SettingsSearchIndex
+import com.velune.app.feature.settings.SettingsSearchResult
+import com.velune.app.feature.cast.CastRouteButton
+import com.velune.app.ui.components.PremiumSeekbar
+import com.velune.app.ui.selection.trackSelectionActions
+import com.velune.app.ui.selection.TrackSelectionBar
+import com.velune.app.ui.selection.listBottomPadding
+import com.velune.app.ui.selection.LocalTrackSelectionChromeHeight
+import com.velune.app.ui.selection.TrackSelectionState
+import com.velune.app.ui.selection.resolveSelected
+import com.velune.app.ui.selection.rememberTrackSelectionState
+import com.velune.app.ui.selection.trackSelectionKey
+import com.velune.app.ui.components.SpringIconButton
+import com.velune.app.ui.components.playerGlass
+import com.velune.app.ui.artwork.ArtworkPreviewOverlay
+import com.velune.app.ui.artwork.LivingArtworkColors
+import com.velune.app.ui.artwork.livingArtworkColors
+import com.velune.app.ui.artwork.SeamlessArtworkImage
+import com.velune.app.ui.artwork.rememberArtworkPalette
+import com.velune.app.ui.album.AlbumNeutralPaletteEnd
+import com.velune.app.ui.album.AlbumNeutralPaletteStart
+import com.velune.app.ui.album.AlbumStageColors
+import com.velune.app.ui.album.albumContentGutter
+import com.velune.app.ui.album.albumStageColors
+import com.velune.app.ui.components.VeluneCardCaption
+import com.velune.app.ui.components.VeluneDockProgress
+import com.velune.app.ui.components.VeluneRowText
+import com.velune.app.ui.components.veluneDockSurface
+import com.velune.app.ui.media.ImmersiveMediaActionRow
+import com.velune.app.ui.media.ImmersiveMediaHero
+import com.velune.app.ui.media.ImmersiveMediaPrimaryAction
+import com.velune.app.ui.media.ImmersiveMediaQuietAction
+import com.velune.app.ui.media.ImmersiveTopBarButtonFill
+import com.velune.app.ui.media.ImmersiveTopBarButtonSize
+import com.velune.app.ui.media.ImmersiveMediaTopBar
+import com.velune.app.ui.media.animatedImmersiveMediaColors
+import com.velune.app.ui.media.immersiveHeroHeight
+import com.velune.app.ui.theme.VeluneOnAccent
+import com.velune.app.ui.lyrics.LYRICS_SHARE_MAX_LINES
+import com.velune.app.ui.lyrics.lyricsProviderDisplayName
+import com.velune.app.ui.lyrics.lyricsShouldFollowActiveLine
+import com.velune.app.ui.lyrics.LyricsShareSheet
+import com.velune.app.ui.lyrics.LyricsShareSnapshot
+import com.velune.app.ui.lyrics.isLyricsShareSelectable
+import com.velune.app.ui.lyrics.lyricsShareSelectedLines
+import com.velune.app.ui.lyrics.lyricsShareSnapshot
+import com.velune.app.ui.lyrics.toggleLyricsShareSelection
+import com.velune.app.ui.lyrics.rememberLyricsAudioOutputRoute
+import com.velune.app.ui.lyrics.KARAOKE_VISUAL_LEAD_MS
+import com.velune.app.ui.lyrics.LYRICS_INSTRUMENTAL_DOT_COUNT
+import com.velune.app.ui.lyrics.LyricsInstrumentalGap
+import com.velune.app.ui.lyrics.LyricsPlaybackClock
+import com.velune.app.ui.lyrics.TimedLyricText
+import com.velune.app.ui.lyrics.activeLyricsInstrumentalGap
+import com.velune.app.ui.lyrics.activeLyricIndex
+import com.velune.app.ui.lyrics.LyricsSyncQuickBar
+import com.velune.app.ui.lyrics.LyricsSyncSheet
+import com.velune.app.ui.lyrics.calibratedLyricsTrackOffset
+import com.velune.app.ui.lyrics.lyricsOffsetIsolated
+import com.velune.app.ui.i18n.lyricsSyncCopy
+import com.velune.app.ui.lyrics.adaptiveLyricFontSizeSp
+import com.velune.app.ui.i18n.homeVideoShelfTitle
+import com.velune.app.ui.i18n.homeStudioCopy
+import com.velune.app.ui.lyrics.lyricLineScaleSafeWidthPx
+import com.velune.app.ui.lyrics.buildTimedLyricText
+import com.velune.app.ui.lyrics.karaokeCharacterProgress
+import com.velune.app.ui.lyrics.lyricsOffsetPosition
+import com.velune.app.ui.lyrics.lyricsInstrumentalDotIntensity
+import com.velune.app.ui.lyrics.lyricsInstrumentalGaps
+import com.velune.app.ui.lyrics.lyricsInstrumentalProgress
+import com.velune.app.ui.lyrics.LocalLivePlaybackPosition
+import com.velune.app.ui.lyrics.LyricsAmbientBackdrop
+import com.velune.app.ui.lyrics.rememberLyricsPlaybackClock
+import com.velune.app.ui.lyrics.LYRICS_LANDSCAPE_CHROME_HEIGHT_DP
+import com.velune.app.ui.lyrics.LYRICS_LANDSCAPE_PANE_GAP_DP
+import com.velune.app.ui.lyrics.LyricsImmersiveSystemBars
+import com.velune.app.ui.lyrics.LyricsLandscapeArtworkPane
+import com.velune.app.ui.lyrics.LyricsLandscapeBackdrop
+import com.velune.app.ui.lyrics.LyricsLandscapeChromeScrim
+import com.velune.app.ui.lyrics.lyricsLandscapeLayoutActive
+import com.velune.app.ui.lyrics.lyricsLandscapeMetrics
+import com.velune.app.ui.theme.VelunePlayerDesign
+import com.velune.app.ui.theme.VeluneMotion
+import com.velune.app.ui.theme.VelunePlayerShapes
+import com.velune.app.ui.theme.VeluneHomeDesign
+import com.velune.app.ui.player.*
+import com.velune.app.domain.PlayerVisualMode
+import com.velune.app.domain.PlayerBackgroundMode
+import com.velune.app.domain.ReactiveAuraPreset
+import com.velune.app.domain.PlayerColorMode
+import com.velune.app.domain.PlayerDoubleTapAction
+import com.velune.app.domain.PlayerLongPressAction
+import com.velune.app.domain.PlayerVerticalSwipeAction
+import com.velune.app.domain.ResonanceCommentSnippet
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Spring
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.velune.app.ui.components.carouselDepthEnabled
+import com.velune.app.ui.components.veluneCarouselDepth
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import android.app.Activity
+import android.content.ClipData
+import android.media.AudioManager
+import android.content.Context
+import android.content.Intent
+import com.velune.app.update.AppUpdateContract
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
+import android.provider.DocumentsContract
+import android.widget.Toast
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.velune.app.BuildConfig
+import com.velune.app.R
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.core.Easing
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.material.icons.rounded.Dashboard
+import com.velune.app.domain.HomeDensity
+import com.velune.app.domain.HomeMotion
+import com.velune.app.domain.HomeSectionId
+import com.velune.app.domain.HomeSectionLayout
+import com.velune.app.domain.HomeStyle
+import com.velune.app.domain.VeluneHomeStudioSettings
+import com.velune.app.domain.MiniPlayerStyle
+import com.velune.app.domain.NavColorSource
+import com.velune.app.domain.NavStyle
+import com.velune.app.domain.VeluneSkin
+import com.velune.app.ui.theme.VeluneIsNocturne
+import com.velune.app.ui.theme.Nocturne78Palette
+import com.velune.app.ui.theme.Nocturne78Design
+import com.velune.app.ui.theme.SkinSelector
+import com.velune.app.ui.i18n.NavStudioText
+import com.velune.app.ui.i18n.navigationStudioCopy
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Groups
+import com.velune.app.ui.i18n.settingsHubCopy
+import com.velune.app.ui.i18n.SettingsHubText
+import androidx.compose.material.icons.rounded.Widgets
+import com.velune.app.ui.i18n.WidgetStudioText
+import com.velune.app.ui.i18n.widgetStudioCopy
+import com.velune.app.widget.studio.WidgetStudioActivity
+import com.velune.app.ui.i18n.MiniStudioText
+import com.velune.app.ui.i18n.miniPlayerStudioCopy
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Explicit
+import androidx.compose.material.icons.rounded.Explore
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.SmartDisplay
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SlowMotionVideo
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.PersonOff
+import androidx.compose.material.icons.rounded.PlaylistRemove
+import androidx.compose.material3.IconButtonDefaults
+import com.velune.app.ui.components.VeluneExpressiveIconButton
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.OfflinePin
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.HighQuality
+import androidx.compose.material.icons.rounded.MusicVideo
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Source
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.NetworkCell
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Swipe
+import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Recommend
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Nightlight
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.automirrored.rounded.Reply
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.automirrored.rounded.Subject
+import androidx.compose.material.icons.rounded.ViewCompact
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.draw.scale
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.ui.semantics.setProgress
+import androidx.core.view.WindowCompat
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import coil3.Image as CoilImage
+import coil3.compose.AsyncImage
+import com.velune.app.ui.download.DownloadQualityPickerHost
+import coil3.toBitmap
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.request.bitmapConfig
+import coil3.request.crossfade
+import com.velune.app.data.ArtworkPalette
+import com.velune.app.data.DownloadFolderAccess
+import com.velune.app.data.ArtworkPaletteCache
+import com.velune.app.data.ArtworkRequestSource
+import com.velune.app.data.areAllFavoriteTracks
+import com.velune.app.data.HomeLoadingPolicy
+import com.velune.app.data.HomeOfflinePolicy
+import com.velune.app.data.HomeEditorialEngine
+import com.velune.app.data.HomeSectionLayoutPolicy
+import com.velune.app.data.HomeSectionPresentation
+import com.velune.app.data.VeluneArtworkCache
+import com.velune.app.data.VeluneArtworkStartupMetrics
+import com.velune.app.data.AppleArtistArtworkRepository
+import com.velune.app.data.SpotifyArtistArtworkRepository
+import com.velune.app.data.PlaybackSourceIdentity
+import com.velune.app.domain.YoutubeMusicVideoType
+import com.velune.app.data.buildPersonalizedHomeAlbumShelf
+import com.velune.app.data.filterSearchSongsExcludingTopResult
+import com.velune.app.data.findVerifiedTopResultArtist
+import com.velune.app.data.deduplicateSearchSongs
+import com.velune.app.data.selectSearchTopResultTracks
+import com.velune.app.player.VelunePipBridge
+import com.velune.app.player.NativeAudioIntegration
+import com.velune.app.player.PlaybackService
+import com.velune.app.domain.ADVANCED_QUEUE_PREFETCH_OFF
+import com.velune.app.domain.ADVANCED_QUEUE_PREFETCH_OPTIONS
+import com.velune.app.domain.AppUpdateInfo
+import com.velune.app.domain.ArtistBiography
+import com.velune.app.domain.artistBiographyEditorial
+import com.velune.app.domain.ArtistProfile
+import com.velune.app.domain.ChartsCatalog
+import com.velune.app.domain.AlbumHit
+import com.velune.app.data.apple.AppleArtistPage
+import com.velune.app.data.apple.AppleArtistShelfStyle
+import com.velune.app.data.apple.AppleCatalogTracks
+import com.velune.app.domain.ArtistHit
+import com.velune.app.domain.ArtistRelease
+import com.velune.app.domain.DownloadOwnership
+import com.velune.app.domain.DownloadedTrack
+import com.velune.app.domain.FollowedArtist
+import com.velune.app.domain.PlaylistHit
+import com.velune.app.domain.SearchFilter
+import com.velune.app.domain.SearchAlbumKind
+import com.velune.app.domain.SearchResults
+import com.velune.app.domain.availableSearchAlbumKinds
+import com.velune.app.ui.youtubemusic.entryFor
+import com.velune.app.domain.SmartMusicProfile
+import com.velune.app.domain.VeluneCanvasQuality
+import com.velune.app.domain.VeluneVisualPerformance
+import com.velune.app.domain.VeluneCanvasSource
+import com.velune.app.domain.VeluneContentLocales
+import com.velune.app.domain.VeluneLanguageCatalog
+import com.velune.app.domain.VeluneDownloadFolderMode
+import com.velune.app.domain.VeluneDownloadPreset
+import com.velune.app.domain.VeluneDownloadSettings
+import com.velune.app.domain.VeluneSmartOfflineSettings
+import com.velune.app.domain.VeluneBackupFrequency
+import com.velune.app.domain.VeluneBackupSettings
+import com.velune.app.domain.VeluneVaultStatus
+import com.velune.app.data.veluneVaultFileName
+import com.velune.app.data.VaultPreview
+import com.velune.app.domain.VeluneFontPreset
+import com.velune.app.domain.OfflineDownloadTask
+import com.velune.app.domain.VeluneAudioPresets
+import com.velune.app.domain.VeluneAudioSettings
+import com.velune.app.domain.VeluneTab
+import com.velune.app.domain.VelunePersonalOrbit
+import com.velune.app.domain.ListeningPulse
+import com.velune.app.ui.pulse.ListeningPulseProCard
+import com.velune.app.ui.recap.VeluneListeningRecapOverlay
+import com.velune.app.ui.insights.ListeningInsightsScreen
+import com.velune.app.ui.rewind.RewindScreen
+import com.velune.app.ui.rewind.RewindEntry
+import com.velune.app.ui.downloadhealth.DownloadHealthScreen
+import com.velune.app.ui.downloadhealth.DownloadHealthEntry
+import com.velune.app.ui.experiences.LocalMusicExperiences
+import com.velune.app.ui.experiences.MusicExperienceNavigation
+import com.velune.app.domain.LyricLine
+import com.velune.app.domain.LyricSection
+import com.velune.app.domain.LyricSectionType
+import com.velune.app.domain.LyricVocalRole
+import com.velune.app.domain.LyricsProviderOrdering
+import com.velune.app.domain.LyricsTranslationState
+import com.velune.app.domain.VideoQualityTarget
+import com.velune.app.domain.PulseArtist
+import com.velune.app.domain.ExploreCatalog
+import com.velune.app.domain.ExploreZone
+import com.velune.app.domain.Mood
+import com.velune.app.domain.MoodEngine
+import com.velune.app.domain.ReleaseRadarEntry
+import com.velune.app.domain.Taste
+import com.velune.app.domain.HomeCollectionKind
+import com.velune.app.domain.HomeEditorialCollection
+import com.velune.app.domain.HomeCollectionSource
+import com.velune.app.domain.HomeSpotlightCandidate
+import com.velune.app.domain.HomeSpotlightKind
+import com.velune.app.domain.Track
+import com.velune.app.domain.YoutubeComment
+import com.velune.app.domain.YoutubeCommentsState
+import com.velune.app.domain.YoutubeEngagementState
+import com.velune.app.VeluneLaunchActions
+import com.velune.app.domain.VeluneNetworkSettings
+import com.velune.app.domain.VeluneNetworkSettingsError
+import com.velune.app.domain.VeluneNetworkTestOutcome
+import com.velune.app.feature.recognition.RecognitionState
+import com.velune.app.feature.search.buildPersonalizedSearchSnapshot
+import com.velune.app.feature.search.buildSearchPlaceholderCycle
+import com.velune.app.feature.search.buildSearchTasteHints
+import com.velune.app.feature.search.rankPersonalizedSearchArtists
+import com.velune.app.ui.jam.VeluneJamOverlay
+import com.velune.app.ui.recognition.VeluneRecognitionOverlay
+import com.velune.app.ui.settings.NetworkSettingsPanel
+import com.velune.app.ui.settings.DeviceIntegrationSettingsPanel
+import com.velune.app.ui.settings.SETTINGS_CATEGORY_AUDIO
+import com.velune.app.ui.settings.settingsCategoryTitle
+import com.velune.app.ui.settings.settingsSearchEntries
+import com.velune.app.feature.sharedmedia.BulkLinkCaptureSummary
+import com.velune.app.feature.sharedmedia.SharedMediaKind
+import com.velune.app.feature.sharedmedia.SharedMediaPreview
+import com.velune.app.ui.components.VeluneArtistAvatarSize
+import com.velune.app.ui.components.VeluneArtistItemWidth
+import com.velune.app.ui.components.VeluneArtistNameSpacing
+import com.velune.app.ui.components.VeluneArtistShelfItem
+import com.velune.app.ui.components.VeluneArtistShelfSpacing
+import com.velune.app.ui.components.VeluneTrackActionSheet
+import com.velune.app.ui.components.VeluneConnectedDefaults
+import com.velune.app.ui.components.VeluneConnectedPosition
+import com.velune.app.ui.components.VeluneConnectedStyle
+import com.velune.app.ui.components.VelunePlayingIndicator
+import com.velune.app.ui.components.VelunePressScale
+import com.velune.app.ui.components.VeluneSkeletonBlock
+import com.velune.app.ui.components.veluneConnectedSurface
+import com.velune.app.domain.VeluneMixKind
+import com.velune.app.ui.components.rememberNowPlayingAccent
+import com.velune.app.ui.components.velunePressable
+import com.velune.app.ui.components.veluneShimmer
+import com.velune.app.ui.components.veluneArtistAccent
+import com.velune.app.ui.theme.VeluneBlack
+import com.velune.app.ui.theme.VeluneInk
+import com.velune.app.ui.theme.VelunePanel
+import com.velune.app.ui.theme.VeluneBlue
+import com.velune.app.ui.theme.VeluneCyan
+import com.velune.app.ui.theme.VeluneMuted
+import com.velune.app.ui.theme.VeluneOrange
+import com.velune.app.ui.theme.VelunePink
+import com.velune.app.ui.theme.VeluneText
+import com.velune.app.ui.theme.VeluneViolet
+import com.velune.app.ui.theme.VelunePanelSoft
+import com.velune.app.ui.theme.VeluneActivePalette
+import com.velune.app.ui.theme.VeluneIsPureBlack
+import com.velune.app.ui.theme.VeluneThemeController
+import com.velune.app.ui.theme.VeluneHaptics
+import com.velune.app.ui.theme.VeluneHapticAction
+import com.velune.app.ui.theme.VeluneThemeStudioOverlay
+import com.velune.app.ui.lyrics.studio.LyricsStudioOverlay
+import com.velune.app.ui.theme.veluneFontFamilyFor
+import com.velune.app.domain.VeluneLyricsStudioSettings
+import com.velune.app.domain.LyricsActiveColorMode
+import com.velune.app.domain.LyricsAlignment
+import com.velune.app.domain.LyricsLineSpacing
+import com.velune.app.domain.LyricsBackgroundMode
+import com.velune.app.domain.LyricsFontWeightPreset
+import com.velune.app.domain.LyricsGlowEffect
+import com.velune.app.ui.theme.VeluneThemes
+import com.velune.app.ui.theme.LocalVeluneHaptics
+import com.velune.app.ui.theme.rememberVeluneHaptics
+import com.velune.app.ui.theme.LocalVeluneVisualCapabilities
+import com.velune.app.ui.theme.rememberVeluneVisualCapabilities
+import com.velune.app.ui.i18n.VeluneSpotifySkinStrings
+import com.velune.app.ui.i18n.VeluneStrings
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.velune.app.ui.theme.glassmorphism
+import com.velune.app.ui.i18n.LocalVeluneStrings
+import com.velune.app.ui.i18n.appleArtistInfoCopy
+import com.velune.app.ui.i18n.searchDiscographyCopy
+import com.velune.app.ui.i18n.BulkLinkCaptureCopy
+import com.velune.app.ui.i18n.bulkLinkCaptureCopy
+import com.velune.app.ui.i18n.speedDialCopy
+import com.velune.app.ui.i18n.formatLibraryDuration
+import com.velune.app.ui.i18n.personalizedSearchCopy
+import com.velune.app.ui.i18n.personalizedSearchPromptText
+import com.velune.app.ui.i18n.queueSectionCopy
+import com.velune.app.feature.radio.isLiveRadio
+import com.velune.app.ui.i18n.advancedPrefetchCopy
+import com.velune.app.ui.i18n.freshDiscoveryCopy
+import com.velune.app.ui.i18n.advancedPrefetchMobileDataCopy
+import com.velune.app.ui.i18n.automationCopy
+import com.velune.app.ui.i18n.smartOfflineCopy
+import com.velune.app.ui.i18n.formatLibraryBytes
+import com.velune.app.ui.i18n.localizedAudioPresetLabel
+import com.velune.app.ui.ambient.VeluneAmbientOverlay
+import com.velune.app.ui.library.AddTracksToPlaylistDialog
+import com.velune.app.ui.library.LibrarySelectionAction
+import com.velune.app.ui.library.VeluneLibraryScreen
+import com.velune.app.ui.library.VelunePlaylistDetailScreen
+import com.velune.app.ui.library.PlaylistStudioScreen
+import com.velune.app.ui.mixlab.MixLabScreen
+import com.velune.app.ui.components.rememberLastNonNull
+import com.velune.app.viewmodel.completedScanSongs
+import com.velune.app.viewmodel.ExploreViewModel
+import com.velune.app.viewmodel.HomeRenderSnapshot
+import com.velune.app.viewmodel.buildHomeRenderSnapshot
+import com.velune.app.viewmodel.HomeViewModel
+import com.velune.app.viewmodel.VeluneScreenViewModelFactory
+import com.velune.app.ui.discovery.discoverySection
+import com.velune.app.ui.discovery.DiscoveryHomeHost
+import com.velune.app.ui.discovery.LocalHomeDiscovery
+import com.velune.app.ui.discovery.DiscoveryHomeHandle
+import com.velune.app.viewmodel.VeluneUiState
+import com.velune.app.viewmodel.VeluneViewModel
+import com.velune.app.viewmodel.youtubePlayableTrack
+import com.velune.app.ui.artwork.VideoFrameFit
+import com.velune.app.ui.artwork.VideoFrameFitCache
+import com.velune.app.ui.artwork.detectVideoFrameFit
+import com.velune.app.viewmodel.LibraryViewModel
+import com.velune.app.viewmodel.PlayerViewModel
+import com.velune.app.viewmodel.SearchViewModel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import com.velune.app.domain.ExcludedArtist
+import com.velune.app.domain.VeluneAmbientMode
+import com.velune.app.domain.VeluneAmbientSettings
+import com.velune.app.domain.VeluneAutomationSettings
+import com.velune.app.domain.VeluneInterfaceSettings
+import com.velune.app.domain.VeluneImmersiveSettings
+import com.velune.app.domain.MusicVideoPlaybackPreference
+import com.velune.app.ui.player.PlayerDragEvent
+import com.velune.app.ui.player.PlayerGestureZone
+import com.velune.app.ui.player.PlayerMorphAnchors
+import com.velune.app.ui.player.PlayerMorphLanding
+import com.velune.app.ui.player.flowLandingShape
+import com.velune.app.ui.player.PlayerExpansionExpanded
+import com.velune.app.ui.player.PlayerPrewarmExpansion
+import com.velune.app.ui.player.PlayerMorphSlot
+import com.velune.app.ui.player.PlayerSwipeResult
+import com.velune.app.ui.player.PlayerVerticalResult
+import com.velune.app.ui.player.morphCornerRadius
+import com.velune.app.ui.player.playerChromeAlpha
+import com.velune.app.ui.player.playerExpansionFromDrag
+import com.velune.app.ui.player.playerAxisDragGestures
+import com.velune.app.ui.player.playerMorphActive
+import com.velune.app.ui.player.playerPredictiveBackExpansion
+import com.velune.app.ui.player.playerMorphAnchor
+import com.velune.app.ui.player.playerMorphContainer
+import com.velune.app.ui.player.playerMorphFraction
+import com.velune.app.ui.player.playerSeekDeltaMs
+import com.velune.app.ui.player.playerSurfaceAlpha
+import com.velune.app.ui.player.playerSwipeContentAlpha
+import com.velune.app.ui.player.playerTapSide
+import com.velune.app.ui.player.rememberPlayerMorphAnchors
+import com.velune.app.ui.player.PlayerSwipeMotion
+import com.velune.app.ui.player.rememberPlayerSwipeMotion
+import com.velune.app.ui.player.rememberTrackStepDirection
+import com.velune.app.ui.player.resolveMiniPlayerDismiss
+import com.velune.app.ui.player.resolvePlayerExpansionTarget
+import com.velune.app.ui.player.playerContainerBounds
+import com.velune.app.ui.player.playerContainerCornerPx
+import com.velune.app.ui.player.PlayerContainerShape
+import java.io.File
+import java.time.format.TextStyle as DayTextStyle
+import java.util.Locale
+import kotlin.math.roundToInt
+import com.velune.app.ui.theme.VeluneTypeRhythm
+import com.velune.app.ui.theme.VeluneCardDesign
+import com.velune.app.ui.theme.VeluneType
+
+internal data class QueueEntry(
+    val key: String,
+    val track: Track
+)
+
+internal data class QueueRemovalTarget(
+    val track: Track,
+    val spaceId: String,
+    val removable: Boolean
+)
+
+internal fun queueSelectionKeys(queue: List<Track>): List<String> =
+    buildQueueEntries(queue).map { it.key }
+
+internal fun reorderQueueEntries(
+    entries: List<QueueEntry>,
+    from: Int,
+    to: Int
+): List<QueueEntry> {
+    if (from !in entries.indices || to !in entries.indices || from == to) return entries
+    val mutable = entries.toMutableList()
+    val moved = mutable.removeAt(from)
+    mutable.add(to, moved)
+    return mutable
+}
+
+internal fun buildQueueEntries(
+    queue: List<Track>,
+    existingEntries: List<QueueEntry> = emptyList()
+): List<QueueEntry> {
+    if (queue.isEmpty()) return emptyList()
+    if (existingEntries.isNotEmpty() && existingEntries.size == queue.size && existingEntries.map { it.track } == queue) {
+        return existingEntries
+    }
+    val available = existingEntries.toMutableList()
+    val usedKeys = hashSetOf<String>()
+    val result = ArrayList<QueueEntry>(queue.size)
+
+    for (track in queue) {
+        val exactIndex = available.indexOfFirst { it.track === track }
+            .takeIf { it >= 0 }
+            ?: available.indexOfFirst { it.track == track }
+                .takeIf { it >= 0 }
+            ?: available.indexOfFirst { it.track.id == track.id && it.track.videoUrl == track.videoUrl }
+                .takeIf { it >= 0 }
+
+        if (exactIndex != null) {
+            val matched = available.removeAt(exactIndex)
+            usedKeys.add(matched.key)
+            result.add(QueueEntry(matched.key, track))
+        } else {
+            val base = "${track.id}|${track.videoUrl}"
+            var occurrence = 1
+            while ("$base#$occurrence" in usedKeys) {
+                occurrence++
+            }
+            val key = "$base#$occurrence"
+            usedKeys.add(key)
+            result.add(QueueEntry(key, track))
+        }
+    }
+    return result
+}
+
+private val queueSelectionSaver = listSaver<Set<String>, String>(
+    save = { it.toList() },
+    restore = { it.toSet() }
+)
+
+@Suppress("ComplexMethod", "CognitiveComplexMethod")
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun QueueOverlay(
+    state: VeluneUiState,
+    onPlay: (Track) -> Unit,
+    onSwitchQueueSpace: (String) -> Unit,
+    onCreateQueueSpace: (String) -> Unit,
+    onRenameQueueSpace: (String, String) -> Unit,
+    onDuplicateQueueSpace: (String) -> Unit,
+    onClearQueueSpace: (String) -> Unit,
+    onDeleteQueueSpace: (String) -> Unit,
+    onPlayNext: (Track) -> Unit,
+    onRemove: (QueueRemovalTarget) -> Unit,
+    onRemoveSelected: (List<Int>) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onUndo: () -> Unit,
+    onToggleRadio: () -> Unit,
+    onPrepareQueuePlaylist: (String) -> Unit,
+    onDismissQueuePlaylist: () -> Unit,
+    onTrackActions: (QueueRemovalTarget) -> Unit,
+    onAddSelectedToPlaylist: (String, List<Track>) -> Unit,
+    onCreatePlaylistWithSelected: (String, List<Track>) -> Unit,
+    onDownloadSelected: (List<Track>) -> Unit,
+    onClose: () -> Unit
+) {
+    if (com.velune.app.ui.theme.VeluneIsAtelier) return com.velune.app.ui.player.AtelierQueueScreen(state, onPlay, onToggleRadio, onMove, { onTrackActions(QueueRemovalTarget(it, state.activeQueueSpaceId, it.id != state.currentTrack?.id)) }, onClose)
+    if (com.velune.app.ui.theme.VeluneIsMono) return com.velune.app.ui.player.MonoQueueScreen(state, onPlay, onToggleRadio, onMove, { onTrackActions(QueueRemovalTarget(it, state.activeQueueSpaceId, it.id != state.currentTrack?.id)) }, onClose)
+    if (VeluneIsQobuz) return com.velune.app.ui.player.QobuzQueueScreen(state, onPlay, onToggleRadio, onMove, { onTrackActions(QueueRemovalTarget(it, state.activeQueueSpaceId, it.id != state.currentTrack?.id)) }, onClose)
+    val strings = LocalVeluneStrings.current
+    val haptics = LocalVeluneHaptics.current
+    val queueAccent = rememberNowPlayingAccent(state.currentTrack, VeluneCyan)
+    val connectedStyle = VeluneConnectedDefaults.style(accent = queueAccent)
+    var selectedQueueKeys by rememberSaveable(stateSaver = queueSelectionSaver) {
+        mutableStateOf(emptySet<String>())
+    }
+    var addToPlaylistTracks by remember { mutableStateOf(emptyList<Track>()) }
+    var queueEntries by remember(state.activeQueueSpaceId) {
+        mutableStateOf(buildQueueEntries(state.queue))
+    }
+    val currentEntries = remember(state.queue, queueEntries) {
+        if (queueEntries.size == state.queue.size && queueEntries.map { it.track } == state.queue) {
+            queueEntries
+        } else {
+            buildQueueEntries(state.queue, queueEntries).also { queueEntries = it }
+        }
+    }
+    val onMoveEntry: (Int, Int) -> Unit = { from, to ->
+        queueEntries = reorderQueueEntries(currentEntries, from, to)
+        onMove(from, to)
+    }
+    val selectedTracks = remember(currentEntries, selectedQueueKeys) {
+        currentEntries.filter { it.key in selectedQueueKeys }.map { it.track }
+    }
+    val removableIndices = remember(currentEntries, selectedQueueKeys, state.queueCurrentIndex) {
+        currentEntries.indices.filter { index ->
+            index != state.queueCurrentIndex && currentEntries[index].key in selectedQueueKeys
+        }
+    }
+    val selectionActive = selectedTracks.isNotEmpty()
+    val allSelected = currentEntries.isNotEmpty() && selectedTracks.size == currentEntries.size
+    val queueItemFade: FiniteAnimationSpec<Float>? = if (state.animationsEnabled) {
+        tween(VeluneMotion.Durations.Short, easing = VeluneMotion.Easings.Standard)
+    } else {
+        null
+    }
+    val queueItemPlacement: FiniteAnimationSpec<IntOffset>? = if (state.animationsEnabled) {
+        VeluneMotion.reorder.spec(visibilityThreshold = IntOffset.VisibilityThreshold)
+    } else {
+        null
+    }
+
+    val queueTrackRow: @Composable (Int, QueueEntry, Modifier) -> Unit = { index, entry, rowModifier ->
+                    val track = entry.track
+                    val isCurrent = index == state.queueCurrentIndex
+                    val wasPlayed = state.queueCurrentIndex >= 0 && index < state.queueCurrentIndex
+                    val rowKey = entry.key
+                    val rowSelected = rowKey in selectedQueueKeys
+                    var dragDistance by remember(entry.key) { mutableFloatStateOf(0f) }
+                    val latestEntries by rememberUpdatedState(currentEntries)
+                    val latestMove by rememberUpdatedState(onMoveEntry)
+                    val latestRemove by rememberUpdatedState(onRemove)
+                    val queuePosition = when {
+                        isCurrent -> VeluneConnectedPosition.Single
+                        state.queueCurrentIndex >= 0 && index < state.queueCurrentIndex ->
+                            VeluneConnectedPosition.of(index, state.queueCurrentIndex)
+                        else -> {
+                            val upcomingStart = (state.queueCurrentIndex + 1).coerceAtLeast(0)
+                            VeluneConnectedPosition.of(
+                                index - upcomingStart,
+                                currentEntries.size - upcomingStart
+                            )
+                        }
+                    }
+                    val dismissThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+                    val dismissState = remember(entry.key) {
+                        SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, dismissThreshold)
+                    }
+                    LaunchedEffect(dismissState.currentValue) {
+                        if (isCurrent || dismissState.currentValue != SwipeToDismissBoxValue.EndToStart) return@LaunchedEffect
+                        haptics.perform(VeluneHapticAction.TrackSwipe)
+                        latestRemove(
+                            QueueRemovalTarget(
+                                track = entry.track,
+                                spaceId = state.activeQueueSpaceId,
+                                removable = true
+                            )
+                        )
+                        dismissState.reset()
+                    }
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        enableDismissFromEndToStart = !isCurrent && !selectionActive,
+                        backgroundContent = {
+                            if (!selectionActive) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(connectedStyle.shapes.forPosition(queuePosition))
+                                        .background(VelunePink.copy(alpha = 0.22f))
+                                        .padding(horizontal = 18.dp),
+                                    contentAlignment = Alignment.CenterEnd
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Delete,
+                                        strings.remove,
+                                        tint = VelunePink,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                        },
+                        modifier = rowModifier
+                            .fillMaxWidth()
+                            .semantics {
+                                if (selectionActive) selected = rowSelected
+                                if (!isCurrent && !selectionActive) {
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(strings.remove) {
+                                            onRemove(
+                                                QueueRemovalTarget(
+                                                    track = entry.track,
+                                                    spaceId = state.activeQueueSpaceId,
+                                                    removable = true
+                                                )
+                                            )
+                                            true
+                                        }
+                                    )
+                                }
+                            }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(connectedStyle.shapes.forPosition(queuePosition))
+                                .background(
+                                    when {
+                                        isCurrent -> queueAccent.copy(alpha = 0.24f).compositeOver(QueueRowSurface)
+                                        rowSelected -> queueAccent.copy(alpha = 0.14f).compositeOver(QueueRowSurface)
+                                        else -> QueueRowSurface
+                                    }
+                                )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .velunePressable(
+                                        onClick = {
+                                            if (selectionActive) {
+                                                selectedQueueKeys = if (rowSelected) {
+                                                    selectedQueueKeys - rowKey
+                                                } else {
+                                                    selectedQueueKeys + rowKey
+                                                }
+                                            } else {
+                                                onPlay(track)
+                                            }
+                                        },
+                                        pressedScale = VelunePressScale.Row,
+                                        role = if (selectionActive) Role.Checkbox else Role.Button,
+                                        onClickLabel = when {
+                                            !selectionActive -> strings.play
+                                            rowSelected -> strings.deselectTrack
+                                            else -> strings.selectTrack
+                                        },
+                                        onLongClickLabel = strings.selectTrack,
+                                        onLongClick = { selectedQueueKeys = selectedQueueKeys + rowKey }
+                                    )
+                                    .padding(
+                                        start = 10.dp,
+                                        end = 4.dp,
+                                        top = if (isCurrent) 12.dp else 8.dp,
+                                        bottom = if (isCurrent) 12.dp else 8.dp
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                val reorderModifier = if (selectionActive) {
+                                    Modifier
+                                } else {
+                                    Modifier.pointerInput(entry.key) {
+                                        var dragIndex = index
+                                        detectVerticalDragGestures(
+                                            onDragStart = {
+                                                dragDistance = 0f
+                                                dragIndex = latestEntries.indexOfFirst { it.key == entry.key }
+                                                    .takeIf { it >= 0 }
+                                                    ?: index
+                                            },
+                                            onDragCancel = { dragDistance = 0f },
+                                            onDragEnd = { dragDistance = 0f },
+                                            onVerticalDrag = { change, amountY ->
+                                                change.consume()
+                                                dragDistance += amountY
+                                                val threshold = 46.dp.toPx()
+                                                val lastIndex = latestEntries.lastIndex
+                                                when {
+                                                    dragDistance > threshold && dragIndex < lastIndex -> {
+                                                        latestMove(dragIndex, dragIndex + 1)
+                                                        dragIndex += 1
+                                                        dragDistance = 0f
+                                                        haptics.perform(VeluneHapticAction.Reorder)
+                                                    }
+                                                    dragDistance < -threshold && dragIndex > 0 -> {
+                                                        latestMove(dragIndex, dragIndex - 1)
+                                                        dragIndex -= 1
+                                                        dragDistance = 0f
+                                                        haptics.perform(VeluneHapticAction.Reorder)
+                                                    }
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                                CoverImage(
+                                    track,
+                                    Modifier
+                                        .size(if (isCurrent) 60.dp else 50.dp)
+                                        .clip(if (isCurrent) QueueCurrentArtworkShape else RoundedCornerShape(12.dp))
+                                        .alpha(if (wasPlayed && !isCurrent) 0.5f else 1f)
+                                )
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    VeluneMediaTitle(
+                                        track.title, explicit = track.explicit,
+                                        color = when {
+                                            isCurrent -> queueAccent
+                                            wasPlayed -> VeluneMuted
+                                            else -> VeluneText
+                                        },
+                                        fontSize = if (isCurrent) 16.sp else 15.sp,
+                                        fontWeight = if (isCurrent) FontWeight.Black else FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        track.artist,
+                                        color = VeluneMuted.copy(alpha = if (wasPlayed) 0.62f else 1f),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (isCurrent) {
+                                    VelunePlayingIndicator(
+                                        playing = state.isPlaying,
+                                        color = queueAccent,
+                                        size = 18.dp,
+                                        contentDescription = strings.playing
+                                    )
+                                }
+                                if (selectionActive) {
+                                    Icon(
+                                        if (rowSelected) {
+                                            Icons.Rounded.CheckCircle
+                                        } else {
+                                            Icons.Rounded.RadioButtonUnchecked
+                                        },
+                                        contentDescription = null,
+                                        tint = if (rowSelected) queueAccent else VeluneMuted.copy(alpha = 0.35f),
+                                        modifier = Modifier.padding(horizontal = 6.dp)
+                                    )
+                                } else {
+                                    IconButton(
+                                        onClick = {
+                                            onTrackActions(
+                                                QueueRemovalTarget(
+                                                    track = entry.track,
+                                                    spaceId = state.activeQueueSpaceId,
+                                                    removable = !isCurrent
+                                                )
+                                            )
+                                        },
+                                        modifier = Modifier.size(40.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.MoreVert,
+                                            strings.options,
+                                            tint = VeluneMuted,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 40.dp, height = 44.dp)
+                                        .then(reorderModifier),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.DragHandle,
+                                        if (selectionActive) null else strings.dragToReorder,
+                                        tint = if (selectionActive) VeluneMuted.copy(alpha = 0.3f) else VeluneMuted,
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+
+                            }
+                        }
+                    }
+
+    }
+
+    BackHandler(enabled = selectionActive) { selectedQueueKeys = emptySet() }
+
+    val queueListState = rememberLazyListState()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(VeluneInk, VeluneBlack)))
+            .windowInsetsPadding(VeluneHorizontalSafeInsets)
+    ) {
+        val localMode = com.velune.app.ui.localmode.LocalVeluneLocalMode.current
+        LazyColumn(
+            state = queueListState,
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = 18.dp,
+                bottom = if (selectionActive) 210.dp else 120.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(connectedStyle.gap)
+        ) {
+            item(contentType = "queue-header") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(strings.queue, color = VeluneText, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                        Text(
+                            strings.formatQueueSummary(state.queue.size, state.queueHistoryCount),
+                            color = VeluneMuted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    CircleIconButton(
+                        icon = Icons.Rounded.Close,
+                        tint = VeluneText,
+                        background = Color.White.copy(alpha = 0.1f),
+                        onClick = onClose
+                    )
+                }
+            }
+            item(contentType = "queue-spaces") {
+                Box(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                    QueueSpacesPanel(
+                        spaces = state.queueSpaces,
+                        activeSpaceId = state.activeQueueSpaceId,
+                        switching = state.queueSwitching,
+                        accent = queueAccent,
+                        onSwitch = onSwitchQueueSpace,
+                        onCreate = onCreateQueueSpace,
+                        onRename = onRenameQueueSpace,
+                        onDuplicate = onDuplicateQueueSpace,
+                        onClear = onClearQueueSpace,
+                        onDelete = onDeleteQueueSpace,
+                        playlistLoadingSpaceId = state.queuePlaylistLoadingSpaceId,
+                        onSaveAsPlaylist = onPrepareQueuePlaylist
+                    )
+                }
+            }
+            if (!localMode) {
+            item(contentType = "queue-radio") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
+                        .background(QueueRowSurface)
+                        .toggleable(
+                            value = state.radioEnabled,
+                            role = Role.Switch,
+                            onValueChange = { onToggleRadio() }
+                        )
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QueueActionIcon(Icons.Rounded.Bolt, if (state.radioEnabled) queueAccent else VeluneMuted)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(strings.continuousRadio, color = VeluneText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            strings.continuousRadioSubtitle,
+                            color = VeluneMuted,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (state.queueUndoAvailable) {
+                        IconButton(onClick = onUndo) {
+                            Icon(Icons.AutoMirrored.Rounded.Undo, strings.undoRemoval, tint = queueAccent)
+                        }
+                    }
+                    Switch(
+                        checked = state.radioEnabled,
+                        onCheckedChange = null,
+                        thumbContent = if (state.radioEnabled) {
+                            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+                        } else {
+                            null
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = VeluneBlack,
+                            checkedIconColor = queueAccent,
+                            checkedTrackColor = queueAccent,
+                            uncheckedThumbColor = VeluneMuted,
+                            uncheckedTrackColor = VeluneAdaptiveTrack,
+                            uncheckedBorderColor = VeluneMuted.copy(alpha = 0.6f)
+                        )
+                    )
+                }
+            }
+            }
+            item(contentType = "queue-save") {
+                val loading = state.queuePlaylistLoadingSpaceId == state.activeQueueSpaceId
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp)
+                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp))
+                        .background(QueueRowSurface)
+                        .heightIn(min = 56.dp)
+                        .velunePressable(
+                            onClick = { onPrepareQueuePlaylist(state.activeQueueSpaceId) },
+                            enabled = state.queue.isNotEmpty() && !loading,
+                            pressedScale = VelunePressScale.Row,
+                            role = Role.Button,
+                            onClickLabel = strings.mixLabSaveAsPlaylist,
+                            haptic = VeluneHapticAction.Confirm
+                        )
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (loading) {
+                        Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            VeluneLoadingIndicator(color = queueAccent, modifier = Modifier.size(24.dp))
+                        }
+                    } else {
+                        QueueActionIcon(Icons.Rounded.BookmarkAdd, if (state.queue.isEmpty()) VeluneMuted else queueAccent)
+                    }
+                    Text(
+                        text = strings.mixLabSaveAsPlaylist,
+                        color = if (state.queue.isEmpty()) VeluneMuted else VeluneText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = VeluneMuted.copy(alpha = 0.7f),
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            if (currentEntries.isEmpty()) {
+                item { Text(strings.queueEmpty, color = VeluneMuted, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            } else {
+                val currentIndex = state.queueCurrentIndex.takeIf { it in currentEntries.indices }
+                if (currentIndex != null && currentIndex > 0) {
+                    stickyHeader(key = "queue-played-header", contentType = "queue-section-header") {
+                        QueueSectionHeader(strings.queueSectionCopy().played, currentIndex, queueAccent)
+                    }
+                    itemsIndexed(
+                        currentEntries.take(currentIndex),
+                        key = { _, entry -> "q-${entry.key}" },
+                        contentType = { _, _ -> "queue-track" }
+                    ) { index, entry ->
+                        queueTrackRow(index, entry, Modifier.animateItem(queueItemFade, queueItemPlacement, queueItemFade).then(rememberListEntranceModifier(queueListState)))
+                    }
+                }
+                if (currentIndex != null) {
+                    stickyHeader(key = "queue-current-header", contentType = "queue-section-header") {
+                        QueueSectionHeader(strings.nowPlaying, null, queueAccent)
+                    }
+                    item(
+                        key = "q-${currentEntries[currentIndex].key}",
+                        contentType = "queue-current"
+                    ) {
+                        queueTrackRow(
+                            currentIndex,
+                            currentEntries[currentIndex],
+                            Modifier.animateItem(queueItemFade, queueItemPlacement, queueItemFade).then(rememberListEntranceModifier(queueListState))
+                        )
+                    }
+                }
+                val upNextStart = currentIndex?.plus(1) ?: 0
+                if (upNextStart < currentEntries.size) {
+                    stickyHeader(key = "queue-up-next-header", contentType = "queue-section-header") {
+                        QueueSectionHeader(strings.queueSectionCopy().upNext, currentEntries.size - upNextStart, queueAccent)
+                    }
+                    itemsIndexed(
+                        currentEntries.drop(upNextStart),
+                        key = { _, entry -> "q-${entry.key}" },
+                        contentType = { _, _ -> "queue-track" }
+                    ) { relativeIndex, entry ->
+                        queueTrackRow(
+                            upNextStart + relativeIndex,
+                            entry,
+                            Modifier.animateItem(queueItemFade, queueItemPlacement, queueItemFade).then(rememberListEntranceModifier(queueListState))
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = selectionActive,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(start = 12.dp, end = 12.dp, bottom = 20.dp)
+        ) {
+            QueueSelectionBar(
+                count = selectedTracks.size,
+                allSelected = allSelected,
+                canRemove = removableIndices.isNotEmpty(),
+                onSelectAll = { selectedQueueKeys = currentEntries.map { it.key }.toSet() },
+                onClear = { selectedQueueKeys = emptySet() },
+                onAddToPlaylist = { addToPlaylistTracks = selectedTracks },
+                onDownload = {
+                    onDownloadSelected(selectedTracks)
+                    selectedQueueKeys = emptySet()
+                },
+                onRemove = {
+                    onRemoveSelected(removableIndices)
+                    selectedQueueKeys = emptySet()
+                }
+            )
+        }
+    }
+
+    if (addToPlaylistTracks.isNotEmpty()) {
+        val pendingTracks = addToPlaylistTracks
+        AddTracksToPlaylistDialog(
+            tracks = pendingTracks,
+            playlists = state.playlists,
+            onDismiss = { addToPlaylistTracks = emptyList() },
+            onAdd = { playlistId ->
+                onAddSelectedToPlaylist(playlistId, pendingTracks)
+                addToPlaylistTracks = emptyList()
+                selectedQueueKeys = emptySet()
+            },
+            onCreate = { name ->
+                onCreatePlaylistWithSelected(name, pendingTracks)
+                addToPlaylistTracks = emptyList()
+                selectedQueueKeys = emptySet()
+            }
+        )
+    }
+
+    state.queuePlaylistDraft?.let { draft ->
+        key(draft.sourceSpaceId, draft.tracks) {
+            AddTracksToPlaylistDialog(
+                tracks = draft.tracks,
+                playlists = state.playlists,
+                onDismiss = onDismissQueuePlaylist,
+                onAdd = { playlistId ->
+                    onAddSelectedToPlaylist(playlistId, draft.tracks)
+                    onDismissQueuePlaylist()
+                },
+                onCreate = { name ->
+                    onCreatePlaylistWithSelected(name, draft.tracks)
+                    onDismissQueuePlaylist()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun QueueSectionHeader(label: String, count: Int?, accent: Color) {
+    Surface(
+        color = VeluneInk.copy(alpha = 0.97f),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                label.lowercase().replaceFirstChar { it.titlecase() },
+                color = accent,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            if (count != null) {
+                Text(
+                    count.toString(),
+                    color = accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.16f))
+                        .padding(horizontal = 9.dp, vertical = 2.dp)
+                )
+            }
+        }
+    }
+}
+
+private val QueueRowSurface: Color get() = if (VeluneIsLight) VeluneAdaptiveCard else Color(0xFF1C1D21)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun QueueActionIcon(icon: ImageVector, tint: Color) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(MaterialShapes.Cookie4Sided.toShape())
+            .background(tint.copy(alpha = 0.18f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}
+
+private val QueueCurrentArtworkShape: Shape
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    @Composable get() = MaterialShapes.Cookie9Sided.toShape()
+
+@Composable
+private fun QueueSelectionBar(
+    count: Int,
+    allSelected: Boolean,
+    canRemove: Boolean,
+    onSelectAll: () -> Unit,
+    onClear: () -> Unit,
+    onAddToPlaylist: () -> Unit,
+    onDownload: () -> Unit,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalVeluneStrings.current
+    Surface(
+        color = VelunePanel.copy(alpha = 0.98f),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+        shadowElevation = 14.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClear) {
+                    Icon(Icons.Rounded.Close, contentDescription = strings.clear, tint = VeluneText)
+                }
+                Text(
+                    strings.formatTrackCount(count),
+                    color = VeluneText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onSelectAll, enabled = !allSelected) {
+                    Text(
+                        strings.selectAll,
+                        color = if (allSelected) VeluneMuted.copy(alpha = 0.35f) else VeluneCyan,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LibrarySelectionAction(
+                    icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                    label = strings.addToPlaylist,
+                    enabled = true,
+                    onClick = onAddToPlaylist,
+                    tint = VeluneText,
+                    modifier = Modifier.weight(1f)
+                )
+                LibrarySelectionAction(
+                    icon = Icons.Rounded.Download,
+                    label = strings.offline,
+                    enabled = true,
+                    onClick = onDownload,
+                    tint = VeluneText,
+                    modifier = Modifier.weight(1f)
+                )
+                LibrarySelectionAction(
+                    icon = Icons.Rounded.Delete,
+                    label = strings.removeFromQueue,
+                    enabled = canRemove,
+                    onClick = onRemove,
+                    tint = VelunePink,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
