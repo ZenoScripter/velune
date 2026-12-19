@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.velune.app.ui.shapes
 
 import androidx.compose.material3.MaterialShapes as M
